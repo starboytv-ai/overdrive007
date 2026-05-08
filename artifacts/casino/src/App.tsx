@@ -17,6 +17,7 @@ import Plinko from "@/pages/plinko";
 import Roulette from "@/pages/roulette";
 import Slots from "@/pages/slots";
 import Leaderboard from "@/pages/leaderboard";
+import DailySpin from "@/pages/daily-spin";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/games/roulette" component={Roulette} />
       <Route path="/games/slots" component={Slots} />
       <Route path="/leaderboard" component={Leaderboard} />
+      <Route path="/daily-spin" component={DailySpin} />
       <Route component={NotFound} />
     </Switch>
   );

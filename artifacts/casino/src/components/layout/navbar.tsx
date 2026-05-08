@@ -3,43 +3,71 @@ import { Link, useLocation } from "wouter";
 import { useBalance } from "@/hooks/use-balance";
 import { Session } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
-import { RefreshCcw, Wallet, LogOut, User, Trophy } from "lucide-react";
+import { RefreshCcw, Wallet, LogOut, User, Trophy, Gift } from "lucide-react";
 
 interface NavbarProps {
   session: Session;
   onLogOut: () => void;
 }
 
+function spinKey(username: string) {
+  return `fakecasino_last_spin_${username}`;
+}
+
+function hasSpunToday(username: string): boolean {
+  const raw = localStorage.getItem(spinKey(username));
+  if (!raw) return false;
+  const lastDate = new Date(Number(raw));
+  const now = new Date();
+  return (
+    now.getFullYear() === lastDate.getFullYear() &&
+    now.getMonth() === lastDate.getMonth() &&
+    now.getDate() === lastDate.getDate()
+  );
+}
+
 export function Navbar({ session, onLogOut }: NavbarProps) {
   const [location] = useLocation();
   const { balance, resetBalance } = useBalance();
+  const spunToday = hasSpunToday(session.username);
 
   return (
     <nav className="border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
       <div className="container flex h-16 items-center max-w-7xl mx-auto px-4">
-        <div className="mr-4 flex">
+        <div className="mr-4 flex items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <span className="font-black text-xl tracking-tight text-primary">FAKECASINO</span>
           </Link>
-          <div className="flex gap-6 md:gap-10">
+          <div className="flex gap-5 md:gap-8">
             <Link
               href="/"
-              className={`transition-colors hover:text-primary ${location === "/" ? "text-primary font-medium" : "text-muted-foreground"}`}
+              className={`transition-colors hover:text-primary text-sm ${location === "/" ? "text-primary font-medium" : "text-muted-foreground"}`}
             >
               Home
             </Link>
             <Link
               href="/games"
-              className={`transition-colors hover:text-primary ${location.startsWith("/games") ? "text-primary font-medium" : "text-muted-foreground"}`}
+              className={`transition-colors hover:text-primary text-sm ${location.startsWith("/games") ? "text-primary font-medium" : "text-muted-foreground"}`}
             >
               Games
             </Link>
             <Link
               href="/leaderboard"
-              className={`flex items-center gap-1.5 transition-colors hover:text-primary ${location === "/leaderboard" ? "text-primary font-medium" : "text-muted-foreground"}`}
+              className={`flex items-center gap-1.5 transition-colors hover:text-primary text-sm ${location === "/leaderboard" ? "text-primary font-medium" : "text-muted-foreground"}`}
             >
               <Trophy className="w-3.5 h-3.5" />
               Leaderboard
+            </Link>
+            <Link
+              href="/daily-spin"
+              className={`flex items-center gap-1.5 transition-colors hover:text-primary text-sm relative ${location === "/daily-spin" ? "text-primary font-medium" : "text-muted-foreground"}`}
+              data-testid="link-daily-spin"
+            >
+              <Gift className="w-3.5 h-3.5" />
+              Daily Spin
+              {!spunToday && (
+                <span className="absolute -top-1.5 -right-2.5 w-2 h-2 rounded-full bg-primary shadow-[0_0_6px_rgba(0,255,65,0.8)]" />
+              )}
             </Link>
           </div>
         </div>

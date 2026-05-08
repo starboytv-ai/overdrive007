@@ -1,10 +1,17 @@
 import React from "react";
 import { Navbar } from "./navbar";
+import { Session } from "@/hooks/use-auth";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+interface LayoutProps {
+  children: React.ReactNode;
+  session: Session;
+  onLogOut: () => void;
+}
+
+export function Layout({ children, session, onLogOut }: LayoutProps) {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-black dark text-foreground">
-      <Navbar />
+      <Navbar session={session} onLogOut={onLogOut} />
       <main className="flex-1 flex flex-col">
         {children}
       </main>

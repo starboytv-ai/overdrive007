@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React from "react";
 import { Layout } from "@/components/layout/layout";
 import { Switch, Route } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/use-auth";
 
+import AuthPage from "@/pages/auth";
 import Home from "@/pages/home";
 import Games from "@/pages/games";
 import Crash from "@/pages/crash";
@@ -33,13 +35,25 @@ function Router() {
   );
 }
 
+function AppInner() {
+  const { session, logOut } = useAuth();
+
+  if (!session) {
+    return <AuthPage onAuth={() => {}} />;
+  }
+
+  return (
+    <Layout session={session} onLogOut={logOut}>
+      <Router />
+    </Layout>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Layout>
-          <Router />
-        </Layout>
+        <AppInner />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

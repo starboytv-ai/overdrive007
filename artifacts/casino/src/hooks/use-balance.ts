@@ -17,7 +17,7 @@ export function useBalance() {
     setBalanceState((prev) => {
       const next = typeof newBalance === 'function' ? newBalance(prev) : newBalance;
       localStorage.setItem(BALANCE_KEY, next.toString());
-      window.dispatchEvent(new Event('balance_updated'));
+      setTimeout(() => window.dispatchEvent(new Event('balance_updated')), 0);
       return next;
     });
   }, []);

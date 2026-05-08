@@ -1,10 +1,16 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { useBalance } from "@/hooks/use-balance";
+import { Session } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { RefreshCcw, Wallet } from "lucide-react";
+import { RefreshCcw, Wallet, LogOut, User } from "lucide-react";
 
-export function Navbar() {
+interface NavbarProps {
+  session: Session;
+  onLogOut: () => void;
+}
+
+export function Navbar({ session, onLogOut }: NavbarProps) {
   const [location] = useLocation();
   const { balance, resetBalance } = useBalance();
 
@@ -16,31 +22,36 @@ export function Navbar() {
             <span className="font-black text-xl tracking-tight text-primary">FAKECASINO</span>
           </Link>
           <div className="flex gap-6 md:gap-10">
-            <Link 
-              href="/" 
-              className={`transition-colors hover:text-primary ${location === '/' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
+            <Link
+              href="/"
+              className={`transition-colors hover:text-primary ${location === "/" ? "text-primary font-medium" : "text-muted-foreground"}`}
             >
               Home
             </Link>
-            <Link 
-              href="/games" 
-              className={`transition-colors hover:text-primary ${location.startsWith('/games') ? 'text-primary font-medium' : 'text-muted-foreground'}`}
+            <Link
+              href="/games"
+              className={`transition-colors hover:text-primary ${location.startsWith("/games") ? "text-primary font-medium" : "text-muted-foreground"}`}
             >
               Games
             </Link>
           </div>
         </div>
-        
-        <div className="flex flex-1 items-center justify-end space-x-4">
+
+        <div className="flex flex-1 items-center justify-end space-x-3">
+          {/* Balance */}
           <div className="flex items-center gap-2 bg-secondary/50 border border-border px-4 py-2 rounded-full shadow-inner">
             <Wallet className="h-4 w-4 text-primary" />
-            <span className="font-mono font-bold text-lg tracking-tight text-primary" data-testid="text-balance">
+            <span
+              className="font-mono font-bold text-lg tracking-tight text-primary"
+              data-testid="text-balance"
+            >
               ${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
-          
-          <Button 
-            variant="outline" 
+
+          {/* Reset balance */}
+          <Button
+            variant="outline"
             size="icon"
             onClick={resetBalance}
             className="rounded-full hover:text-primary hover:border-primary transition-colors"
@@ -48,6 +59,27 @@ export function Navbar() {
             data-testid="button-reset-balance"
           >
             <RefreshCcw className="h-4 w-4" />
+          </Button>
+
+          {/* Username */}
+          <div
+            className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground border border-border/50 rounded-full px-3 py-1.5"
+            data-testid="text-username"
+          >
+            <User className="h-3.5 w-3.5 text-primary" />
+            <span className="font-medium text-foreground">{session.username}</span>
+          </div>
+
+          {/* Logout */}
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onLogOut}
+            className="rounded-full hover:text-red-400 hover:border-red-400/50 transition-colors"
+            title="Log Out"
+            data-testid="button-logout"
+          >
+            <LogOut className="h-4 w-4" />
           </Button>
         </div>
       </div>

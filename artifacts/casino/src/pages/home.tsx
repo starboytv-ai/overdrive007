@@ -44,6 +44,16 @@ export default function Home() {
             Play Originals like Crash, Mines, and Plinko directly in your browser with zero latency.
           </p>
         </div>
+        
+        <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-card border border-border">
+          <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+            <ShieldCheck className="h-8 w-8 text-primary" />
+          </div>
+          <h3 className="text-xl font-bold mb-3 text-foreground">Easy Sign-Up</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            Your progress is saved locally. Just open the site and start playing immediately.
+          </p>
+        </div>
       </section>
     </div>
   );

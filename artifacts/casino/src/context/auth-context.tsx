@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
 import { apiSignUp, apiLogIn, setToken, clearToken, getToken } from "@/lib/api";
+import { tryMigrateLegacyAccount } from "@/lib/migrate-legacy";
 
 const SESSION_KEY = "fakecasino_session_v3";
 
@@ -54,6 +55,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(newSession);
       return null;
     } catch (err) {
+      // Login failed — check if they have an old localStorage account and migrate it
+      const migrated = await tryMigrateLegacyAccount(username, password);
+      if (migrated) {
+        try {
+          const res = await apiLogIn(username, password);
+          setToken(res.token);
+          const newSession: Session = { username: res.username, initialBalance: res.balance };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
+          setSession(newSession);
+          return null;
+        } catch {
+          // fall through to original error
+        }
+      }
       return err instanceof Error ? err.message : "Login failed";
     }
   }, []);

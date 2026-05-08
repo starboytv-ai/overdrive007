@@ -43,10 +43,10 @@ export interface AuthResponse {
   balance: number;
 }
 
-export async function apiSignUp(username: string, password: string): Promise<AuthResponse> {
+export async function apiSignUp(username: string, password: string, balance?: number): Promise<AuthResponse> {
   return apiFetch<AuthResponse>("/api/auth/signup", {
     method: "POST",
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, ...(balance !== undefined ? { balance } : {}) }),
   });
 }
 

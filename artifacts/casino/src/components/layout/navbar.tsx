@@ -80,17 +80,6 @@ export function Navbar({ session, onLogOut }: NavbarProps) {
             </span>
           </div>
 
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={resetBalance}
-            className="rounded-full hover:text-primary hover:border-primary transition-colors"
-            title="Reset Balance"
-            data-testid="button-reset-balance"
-          >
-            <RefreshCcw className="h-4 w-4" />
-          </Button>
-
           <div
             className="hidden sm:flex items-center gap-2 text-sm border border-border/50 rounded-full px-3 py-1.5"
             data-testid="text-username"

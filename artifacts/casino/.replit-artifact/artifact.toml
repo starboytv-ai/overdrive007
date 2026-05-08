@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "FakeCasino"
+title = "OVERDRIVE"
 version = "1.0.0"
 id = "artifacts/casino"
 router = "path"

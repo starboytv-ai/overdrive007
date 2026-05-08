@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 
-const USERS_KEY = "fakecasino_users";
-const SESSION_KEY = "fakecasino_session";
+const USERS_KEY = "fakecasino_users_v2";
+const SESSION_KEY = "fakecasino_session_v2";
 
 export interface User {
   username: string;

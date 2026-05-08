@@ -36,7 +36,7 @@ export function Navbar({ session, onLogOut }: NavbarProps) {
       <div className="container flex h-16 items-center max-w-7xl mx-auto px-4">
         <div className="mr-4 flex items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <span className="font-black text-xl tracking-tight text-primary">FAKECASINO</span>
+            <span className="font-black text-xl tracking-tight text-primary">OVERDRIVE</span>
           </Link>
           <div className="flex gap-5 md:gap-8">
             <Link

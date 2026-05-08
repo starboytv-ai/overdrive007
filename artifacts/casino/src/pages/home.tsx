@@ -10,7 +10,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/20 via-background to-background pointer-events-none" />
         
         <h1 className="text-5xl md:text-7xl font-black tracking-tighter mb-6 relative z-10 text-foreground">
-          WELCOME TO <span className="text-primary drop-shadow-[0_0_15px_rgba(0,255,65,0.5)]">FAKECASINO</span>
+          WELCOME TO <span className="text-primary drop-shadow-[0_0_15px_rgba(0,255,65,0.5)]">OVERDRIVE</span>
         </h1>
         <p className="text-xl md:text-2xl text-muted-foreground max-w-[600px] mb-10 relative z-10 font-light">
           The ultimate free-to-play crypto-style casino experience. No real money, pure adrenaline.
@@ -24,7 +24,6 @@ export default function Home() {
           </Link>
         </div>
       </section>
-
       <section className="w-full max-w-7xl mx-auto px-4 py-20 grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
         <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-card border border-border">
           <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">

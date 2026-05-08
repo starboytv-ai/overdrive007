@@ -1,6 +1,6 @@
 import React from "react";
 import { Navbar } from "./navbar";
-import { Session } from "@/hooks/use-auth";
+import { Session } from "@/context/auth-context";
 
 interface LayoutProps {
   children: React.ReactNode;

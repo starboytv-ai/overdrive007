@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/context/auth-context";
+import { BalanceProvider } from "@/context/balance-context";
 
 import AuthPage from "@/pages/auth";
 import Home from "@/pages/home";
@@ -15,6 +16,7 @@ import Mines from "@/pages/mines";
 import Plinko from "@/pages/plinko";
 import Roulette from "@/pages/roulette";
 import Slots from "@/pages/slots";
+import Leaderboard from "@/pages/leaderboard";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -30,6 +32,7 @@ function Router() {
       <Route path="/games/plinko" component={Plinko} />
       <Route path="/games/roulette" component={Roulette} />
       <Route path="/games/slots" component={Slots} />
+      <Route path="/leaderboard" component={Leaderboard} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -43,9 +46,11 @@ function AppInner() {
   }
 
   return (
-    <Layout session={session} onLogOut={logOut}>
-      <Router />
-    </Layout>
+    <BalanceProvider username={session.username}>
+      <Layout session={session} onLogOut={logOut}>
+        <Router />
+      </Layout>
+    </BalanceProvider>
   );
 }
 

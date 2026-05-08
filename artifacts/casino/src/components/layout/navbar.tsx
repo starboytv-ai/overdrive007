@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useBalance } from "@/hooks/use-balance";
 import { Session } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
-import { RefreshCcw, Wallet, LogOut, User } from "lucide-react";
+import { RefreshCcw, Wallet, LogOut, User, Trophy } from "lucide-react";
 
 interface NavbarProps {
   session: Session;
@@ -33,6 +33,13 @@ export function Navbar({ session, onLogOut }: NavbarProps) {
               className={`transition-colors hover:text-primary ${location.startsWith("/games") ? "text-primary font-medium" : "text-muted-foreground"}`}
             >
               Games
+            </Link>
+            <Link
+              href="/leaderboard"
+              className={`flex items-center gap-1.5 transition-colors hover:text-primary ${location === "/leaderboard" ? "text-primary font-medium" : "text-muted-foreground"}`}
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              Leaderboard
             </Link>
           </div>
         </div>

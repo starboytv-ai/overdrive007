@@ -68,12 +68,10 @@ export default function AuthPage() {
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#00FF41]/5 blur-[120px]" />
       </div>
-
       <div className="flex items-center gap-3 mb-10 z-10">
         <Dices className="w-8 h-8 text-[#00FF41]" />
-        <span className="text-3xl font-black tracking-tight text-[#00FF41]">FAKECASINO</span>
+        <span className="text-3xl font-black tracking-tight text-[#00FF41]">OVERDRIVE</span>
       </div>
-
       <div className="w-full max-w-md bg-[#0a0a0a] border border-[#00FF41]/20 rounded-2xl shadow-2xl shadow-[#00FF41]/5 z-10 overflow-hidden">
         <div className="flex border-b border-[#00FF41]/20">
           <button

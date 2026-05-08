@@ -354,4 +354,18 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
-}
+  body {
+    cursor: default; /* Hide default cursor if desired, or use 'none' */
+  }
+
+  .circle-cursor {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #333;
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none; /* Crucial: lets clicks pass through */
+    transform: translate(-50%, -50%); /* Centers circle on mouse */
+    transition: transform 0.1s ease; /* Optional: smooth movement */
+    z-index: 9999;
+  }

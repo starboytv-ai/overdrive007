@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,11 +7,7 @@ import { LogIn, UserPlus, Dices } from "lucide-react";
 
 type Mode = "login" | "signup";
 
-interface AuthPageProps {
-  onAuth: () => void;
-}
-
-export default function AuthPage({ onAuth }: AuthPageProps) {
+export default function AuthPage() {
   const { signUp, logIn } = useAuth();
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState<string | null>(null);
@@ -31,11 +27,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
       return;
     }
     const err = logIn(loginUsername, loginPassword);
-    if (err) {
-      setError(err);
-    } else {
-      onAuth();
-    }
+    if (err) setError(err);
   }
 
   function handleSignup(e: React.FormEvent) {
@@ -58,11 +50,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
       return;
     }
     const err = signUp(signupUsername, signupPassword);
-    if (err) {
-      setError(err);
-    } else {
-      onAuth();
-    }
+    if (err) setError(err);
   }
 
   function switchMode(m: Mode) {
@@ -72,22 +60,16 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
   return (
     <div className="min-h-[100dvh] bg-black flex flex-col items-center justify-center px-4 relative overflow-hidden">
-      {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#00FF41]/5 blur-[120px]" />
       </div>
 
-      {/* Logo */}
       <div className="flex items-center gap-3 mb-10 z-10">
         <Dices className="w-8 h-8 text-[#00FF41]" />
-        <span className="text-3xl font-black tracking-tight text-[#00FF41]">
-          FAKECASINO
-        </span>
+        <span className="text-3xl font-black tracking-tight text-[#00FF41]">FAKECASINO</span>
       </div>
 
-      {/* Card */}
       <div className="w-full max-w-md bg-[#0a0a0a] border border-[#00FF41]/20 rounded-2xl shadow-2xl shadow-[#00FF41]/5 z-10 overflow-hidden">
-        {/* Tab switcher */}
         <div className="flex border-b border-[#00FF41]/20">
           <button
             data-testid="tab-login"
@@ -127,7 +109,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   autoComplete="username"
                   value={loginUsername}
                   onChange={(e) => setLoginUsername(e.target.value)}
-                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
+                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] h-12"
                   placeholder="YourUsername"
                 />
               </div>
@@ -143,7 +125,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   autoComplete="current-password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
+                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] h-12"
                   placeholder="••••••••"
                 />
               </div>
@@ -157,7 +139,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
               <Button
                 data-testid="button-login-submit"
                 type="submit"
-                className="w-full h-12 bg-[#00FF41] hover:bg-[#00FF41]/90 text-black font-black text-sm uppercase tracking-widest rounded-xl transition-all"
+                className="w-full h-12 bg-[#00FF41] hover:bg-[#00FF41]/90 text-black font-black text-sm uppercase tracking-widest rounded-xl"
               >
                 <LogIn className="w-4 h-4 mr-2" />
                 Log In
@@ -165,11 +147,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
               <p className="text-center text-sm text-gray-500">
                 No account?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signup")}
-                  className="text-[#00FF41] hover:underline font-medium"
-                >
+                <button type="button" onClick={() => switchMode("signup")} className="text-[#00FF41] hover:underline font-medium">
                   Sign up for free
                 </button>
               </p>
@@ -187,7 +165,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   autoComplete="username"
                   value={signupUsername}
                   onChange={(e) => setSignupUsername(e.target.value)}
-                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
+                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] h-12"
                   placeholder="CasinoKing"
                 />
               </div>
@@ -203,7 +181,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   autoComplete="new-password"
                   value={signupPassword}
                   onChange={(e) => setSignupPassword(e.target.value)}
-                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
+                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] h-12"
                   placeholder="Min. 6 characters"
                 />
               </div>
@@ -219,7 +197,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   autoComplete="new-password"
                   value={signupConfirm}
                   onChange={(e) => setSignupConfirm(e.target.value)}
-                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
+                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] h-12"
                   placeholder="••••••••"
                 />
               </div>
@@ -233,7 +211,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
               <Button
                 data-testid="button-signup-submit"
                 type="submit"
-                className="w-full h-12 bg-[#00FF41] hover:bg-[#00FF41]/90 text-black font-black text-sm uppercase tracking-widest rounded-xl transition-all"
+                className="w-full h-12 bg-[#00FF41] hover:bg-[#00FF41]/90 text-black font-black text-sm uppercase tracking-widest rounded-xl"
               >
                 <UserPlus className="w-4 h-4 mr-2" />
                 Create Account
@@ -241,11 +219,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
               <p className="text-center text-sm text-gray-500">
                 Already have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className="text-[#00FF41] hover:underline font-medium"
-                >
+                <button type="button" onClick={() => switchMode("login")} className="text-[#00FF41] hover:underline font-medium">
                   Log in
                 </button>
               </p>
@@ -254,9 +228,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
         </div>
 
         <div className="px-8 pb-6 text-center">
-          <p className="text-xs text-gray-600">
-            No real money involved. 100% free virtual currency.
-          </p>
+          <p className="text-xs text-gray-600">No real money involved. 100% free virtual currency.</p>
         </div>
       </div>
     </div>

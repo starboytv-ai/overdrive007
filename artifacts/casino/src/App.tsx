@@ -4,7 +4,7 @@ import { Switch, Route } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useAuth } from "@/hooks/use-auth";
+import { AuthProvider, useAuth } from "@/context/auth-context";
 
 import AuthPage from "@/pages/auth";
 import Home from "@/pages/home";
@@ -39,7 +39,7 @@ function AppInner() {
   const { session, logOut } = useAuth();
 
   if (!session) {
-    return <AuthPage onAuth={() => {}} />;
+    return <AuthPage />;
   }
 
   return (
@@ -52,10 +52,12 @@ function AppInner() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AppInner />
-        <Toaster />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <AppInner />
+          <Toaster />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

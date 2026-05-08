@@ -16,22 +16,21 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState<string | null>(null);
 
-  const [loginEmail, setLoginEmail] = useState("");
+  const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
 
   const [signupUsername, setSignupUsername] = useState("");
-  const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [signupConfirm, setSignupConfirm] = useState("");
 
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!loginEmail || !loginPassword) {
+    if (!loginUsername || !loginPassword) {
       setError("Please fill in all fields.");
       return;
     }
-    const err = logIn(loginEmail, loginPassword);
+    const err = logIn(loginUsername, loginPassword);
     if (err) {
       setError(err);
     } else {
@@ -42,7 +41,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
   function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!signupUsername || !signupEmail || !signupPassword || !signupConfirm) {
+    if (!signupUsername || !signupPassword || !signupConfirm) {
       setError("Please fill in all fields.");
       return;
     }
@@ -58,7 +57,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
       setError("Passwords do not match.");
       return;
     }
-    const err = signUp(signupUsername, signupEmail, signupPassword);
+    const err = signUp(signupUsername, signupPassword);
     if (err) {
       setError(err);
     } else {
@@ -118,18 +117,18 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
           {mode === "login" ? (
             <form onSubmit={handleLogin} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="login-email" className="text-gray-300 text-xs uppercase tracking-widest">
-                  Username or Email
+                <Label htmlFor="login-username" className="text-gray-300 text-xs uppercase tracking-widest">
+                  Username
                 </Label>
                 <Input
-                  id="login-email"
-                  data-testid="input-login-email"
+                  id="login-username"
+                  data-testid="input-login-username"
                   type="text"
                   autoComplete="username"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
+                  value={loginUsername}
+                  onChange={(e) => setLoginUsername(e.target.value)}
                   className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
-                  placeholder="your@email.com"
+                  placeholder="YourUsername"
                 />
               </div>
 
@@ -190,22 +189,6 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   onChange={(e) => setSignupUsername(e.target.value)}
                   className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
                   placeholder="CasinoKing"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="signup-email" className="text-gray-300 text-xs uppercase tracking-widest">
-                  Email
-                </Label>
-                <Input
-                  id="signup-email"
-                  data-testid="input-signup-email"
-                  type="email"
-                  autoComplete="email"
-                  value={signupEmail}
-                  onChange={(e) => setSignupEmail(e.target.value)}
-                  className="bg-[#111] border-[#333] text-white focus:border-[#00FF41] focus:ring-[#00FF41]/20 h-12"
-                  placeholder="your@email.com"
                 />
               </div>
 

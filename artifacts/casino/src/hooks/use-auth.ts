@@ -5,14 +5,12 @@ const SESSION_KEY = "fakecasino_session";
 
 export interface User {
   username: string;
-  email: string;
   password: string;
   createdAt: string;
 }
 
 export interface Session {
   username: string;
-  email: string;
 }
 
 function getUsers(): User[] {
@@ -41,28 +39,23 @@ export function useAuth() {
   const [session, setSession] = useState<Session | null>(() => getSession());
 
   const signUp = useCallback(
-    (username: string, email: string, password: string): string | null => {
+    (username: string, password: string): string | null => {
       const users = getUsers();
-      const emailLower = email.toLowerCase();
       const usernameLower = username.toLowerCase();
 
-      if (users.some((u) => u.email.toLowerCase() === emailLower)) {
-        return "An account with this email already exists.";
-      }
       if (users.some((u) => u.username.toLowerCase() === usernameLower)) {
         return "This username is already taken.";
       }
 
       const newUser: User = {
         username,
-        email,
         password,
         createdAt: new Date().toISOString(),
       };
 
       saveUsers([...users, newUser]);
 
-      const newSession: Session = { username, email };
+      const newSession: Session = { username };
       localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
       setSession(newSession);
       return null;
@@ -71,19 +64,16 @@ export function useAuth() {
   );
 
   const logIn = useCallback(
-    (emailOrUsername: string, password: string): string | null => {
+    (username: string, password: string): string | null => {
       const users = getUsers();
-      const lower = emailOrUsername.toLowerCase();
+      const lower = username.toLowerCase();
       const user = users.find(
-        (u) =>
-          (u.email.toLowerCase() === lower ||
-            u.username.toLowerCase() === lower) &&
-          u.password === password
+        (u) => u.username.toLowerCase() === lower && u.password === password
       );
       if (!user) {
-        return "Invalid username/email or password.";
+        return "Invalid username or password.";
       }
-      const newSession: Session = { username: user.username, email: user.email };
+      const newSession: Session = { username: user.username };
       localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
       setSession(newSession);
       return null;

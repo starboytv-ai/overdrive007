@@ -1,37 +1,20 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
+import { apiSignUp, apiLogIn, setToken, clearToken, getToken } from "@/lib/api";
 
-const USERS_KEY = "fakecasino_users_v2";
-const SESSION_KEY = "fakecasino_session_v2";
-
-export interface User {
-  username: string;
-  password: string;
-  createdAt: string;
-}
+const SESSION_KEY = "fakecasino_session_v3";
 
 export interface Session {
   username: string;
-}
-
-function getUsers(): User[] {
-  try {
-    const raw = localStorage.getItem(USERS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) return [];
-    return parsed;
-  } catch {
-    return [];
-  }
-}
-
-function saveUsers(users: User[]) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  initialBalance: number;
 }
 
 function getSession(): Session | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.username || !getToken()) return null;
+    return parsed;
   } catch {
     return null;
   }
@@ -39,8 +22,8 @@ function getSession(): Session | null {
 
 interface AuthContextValue {
   session: Session | null;
-  signUp: (username: string, password: string) => string | null;
-  logIn: (username: string, password: string) => string | null;
+  signUp: (username: string, password: string) => Promise<string | null>;
+  logIn: (username: string, password: string) => Promise<string | null>;
   logOut: () => void;
 }
 
@@ -49,34 +32,34 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(() => getSession());
 
-  const signUp = useCallback((username: string, password: string): string | null => {
-    const users = getUsers();
-    const lower = username.toLowerCase();
-    if (users.some((u) => u.username.toLowerCase() === lower)) {
-      return "This username is already taken.";
+  const signUp = useCallback(async (username: string, password: string): Promise<string | null> => {
+    try {
+      const res = await apiSignUp(username, password);
+      setToken(res.token);
+      const newSession: Session = { username: res.username, initialBalance: res.balance };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
+      setSession(newSession);
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : "Sign-up failed";
     }
-    const newUser: User = { username, password, createdAt: new Date().toISOString() };
-    saveUsers([...users, newUser]);
-    const newSession: Session = { username };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
-    setSession(newSession);
-    return null;
   }, []);
 
-  const logIn = useCallback((username: string, password: string): string | null => {
-    const users = getUsers();
-    const lower = username.toLowerCase();
-    const user = users.find(
-      (u) => u.username.toLowerCase() === lower && u.password === password
-    );
-    if (!user) return "Invalid username or password.";
-    const newSession: Session = { username: user.username };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
-    setSession(newSession);
-    return null;
+  const logIn = useCallback(async (username: string, password: string): Promise<string | null> => {
+    try {
+      const res = await apiLogIn(username, password);
+      setToken(res.token);
+      const newSession: Session = { username: res.username, initialBalance: res.balance };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
+      setSession(newSession);
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : "Login failed";
+    }
   }, []);
 
   const logOut = useCallback(() => {
+    clearToken();
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
   }, []);

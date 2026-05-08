@@ -48,7 +48,7 @@ function AppInner() {
   }
 
   return (
-    <BalanceProvider username={session.username}>
+    <BalanceProvider username={session.username} initialBalance={session.initialBalance}>
       <Layout session={session} onLogOut={logOut}>
         <Router />
       </Layout>

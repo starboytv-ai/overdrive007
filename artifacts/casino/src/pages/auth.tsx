@@ -11,6 +11,7 @@ export default function AuthPage() {
   const { signUp, logIn } = useAuth();
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -19,18 +20,20 @@ export default function AuthPage() {
   const [signupPassword, setSignupPassword] = useState("");
   const [signupConfirm, setSignupConfirm] = useState("");
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!loginUsername || !loginPassword) {
       setError("Please fill in all fields.");
       return;
     }
-    const err = logIn(loginUsername, loginPassword);
+    setLoading(true);
+    const err = await logIn(loginUsername, loginPassword);
+    setLoading(false);
     if (err) setError(err);
   }
 
-  function handleSignup(e: React.FormEvent) {
+  async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!signupUsername || !signupPassword || !signupConfirm) {
@@ -49,7 +52,9 @@ export default function AuthPage() {
       setError("Passwords do not match.");
       return;
     }
-    const err = signUp(signupUsername, signupPassword);
+    setLoading(true);
+    const err = await signUp(signupUsername, signupPassword);
+    setLoading(false);
     if (err) setError(err);
   }
 
@@ -139,10 +144,11 @@ export default function AuthPage() {
               <Button
                 data-testid="button-login-submit"
                 type="submit"
+                disabled={loading}
                 className="w-full h-12 bg-[#00FF41] hover:bg-[#00FF41]/90 text-black font-black text-sm uppercase tracking-widest rounded-xl"
               >
                 <LogIn className="w-4 h-4 mr-2" />
-                Log In
+                {loading ? "Logging in…" : "Log In"}
               </Button>
 
               <p className="text-center text-sm text-gray-500">
@@ -211,10 +217,11 @@ export default function AuthPage() {
               <Button
                 data-testid="button-signup-submit"
                 type="submit"
+                disabled={loading}
                 className="w-full h-12 bg-[#00FF41] hover:bg-[#00FF41]/90 text-black font-black text-sm uppercase tracking-widest rounded-xl"
               >
                 <UserPlus className="w-4 h-4 mr-2" />
-                Create Account
+                {loading ? "Creating account…" : "Create Account"}
               </Button>
 
               <p className="text-center text-sm text-gray-500">

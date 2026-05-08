@@ -1,10 +1,8 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import { apiGetBalance, apiSetBalance } from "@/lib/api";
 
 const DEFAULT_BALANCE = 100000;
-
-export function balanceKey(username: string) {
-  return `fakecasino_balance_${username}`;
-}
+const SYNC_DEBOUNCE_MS = 1500;
 
 interface BalanceContextValue {
   balance: number;
@@ -16,40 +14,46 @@ interface BalanceContextValue {
 
 const BalanceContext = createContext<BalanceContextValue | null>(null);
 
-export function BalanceProvider({ username, children }: { username: string; children: React.ReactNode }) {
-  const key = balanceKey(username);
+export function BalanceProvider({ username, initialBalance, children }: { username: string; initialBalance: number; children: React.ReactNode }) {
+  const [balance, setBalanceState] = useState<number>(initialBalance ?? DEFAULT_BALANCE);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestBalanceRef = useRef<number>(balance);
 
-  const [balance, setBalanceState] = useState<number>(() => {
-    const stored = localStorage.getItem(key);
-    if (stored !== null && !isNaN(Number(stored))) return Number(stored);
-    return DEFAULT_BALANCE;
-  });
+  useEffect(() => {
+    latestBalanceRef.current = balance;
+  }, [balance]);
+
+  useEffect(() => {
+    apiGetBalance().then((b) => setBalanceState(b)).catch(() => {});
+  }, [username]);
+
+  function scheduleSync(newBalance: number) {
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(() => {
+      apiSetBalance(newBalance).catch(() => {});
+    }, SYNC_DEBOUNCE_MS);
+  }
 
   const setBalance = useCallback((newBalance: number | ((prev: number) => number)) => {
     setBalanceState((prev) => {
       const next = typeof newBalance === "function" ? newBalance(prev) : newBalance;
-      localStorage.setItem(key, next.toString());
-      setTimeout(() => window.dispatchEvent(new CustomEvent("balance_updated", { detail: { username } })), 0);
+      scheduleSync(next);
       return next;
     });
-  }, [key, username]);
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const stored = localStorage.getItem(key);
-      if (stored !== null && !isNaN(Number(stored))) setBalanceState(Number(stored));
-    };
-    window.addEventListener("storage", handleStorageChange);
-    window.addEventListener("balance_updated", handleStorageChange);
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("balance_updated", handleStorageChange);
-    };
-  }, [key]);
+  }, []);
 
   const addBalance = useCallback((amount: number) => setBalance((p) => p + amount), [setBalance]);
   const deductBalance = useCallback((amount: number) => setBalance((p) => Math.max(0, p - amount)), [setBalance]);
   const resetBalance = useCallback(() => setBalance(DEFAULT_BALANCE), [setBalance]);
+
+  useEffect(() => {
+    return () => {
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        apiSetBalance(latestBalanceRef.current).catch(() => {});
+      }
+    };
+  }, []);
 
   return (
     <BalanceContext.Provider value={{ balance, setBalance, addBalance, deductBalance, resetBalance }}>

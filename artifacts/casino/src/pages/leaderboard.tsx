@@ -1,27 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/auth-context";
-import { balanceKey } from "@/context/balance-context";
-import { Trophy, Medal, Crown } from "lucide-react";
-
-interface Player {
-  username: string;
-  balance: number;
-}
-
-function getLeaderboard(): Player[] {
-  try {
-    const raw = localStorage.getItem("fakecasino_users_v2");
-    const users: { username: string }[] = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(users)) return [];
-    return users.map((u) => {
-      const stored = localStorage.getItem(balanceKey(u.username));
-      const balance = stored !== null && !isNaN(Number(stored)) ? Number(stored) : 100000;
-      return { username: u.username, balance };
-    }).sort((a, b) => b.balance - a.balance);
-  } catch {
-    return [];
-  }
-}
+import { apiGetLeaderboard, type LeaderboardEntry } from "@/lib/api";
+import { Trophy, Medal, Crown, RefreshCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const RANK_STYLES = [
   { bg: "bg-yellow-500/10 border-yellow-500/40", text: "text-yellow-400", icon: Crown, label: "1st" },
@@ -31,7 +12,28 @@ const RANK_STYLES = [
 
 export default function Leaderboard() {
   const { session } = useAuth();
-  const players = useMemo(() => getLeaderboard(), []);
+  const [players, setPlayers] = useState<LeaderboardEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const data = await apiGetLeaderboard();
+      setPlayers(data);
+      setLastUpdated(new Date());
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+    const id = setInterval(load, 15000);
+    return () => clearInterval(id);
+  }, []);
 
   const top3 = players.slice(0, 3);
   const rest = players.slice(3);
@@ -42,16 +44,39 @@ export default function Leaderboard() {
         <h1 className="text-4xl font-black tracking-tight text-foreground mb-2">
           LEADER<span className="text-primary">BOARD</span>
         </h1>
-        <p className="text-muted-foreground text-sm">Rankings by current balance</p>
+        <div className="flex items-center justify-center gap-3">
+          <p className="text-muted-foreground text-sm">Rankings by current balance — updates live</p>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted-foreground hover:text-primary"
+            onClick={load}
+            disabled={loading}
+            title="Refresh"
+          >
+            <RefreshCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          </Button>
+        </div>
+        {lastUpdated && (
+          <p className="text-xs text-muted-foreground/60 mt-1">
+            Last updated {lastUpdated.toLocaleTimeString()}
+          </p>
+        )}
       </div>
 
-      {players.length === 0 && (
+      {loading && players.length === 0 && (
+        <div className="text-center text-muted-foreground py-20">
+          <RefreshCcw className="w-6 h-6 animate-spin mx-auto mb-3 text-primary/50" />
+          Loading rankings…
+        </div>
+      )}
+
+      {!loading && players.length === 0 && (
         <div className="text-center text-muted-foreground py-20">
           No players yet. Start playing to appear here.
         </div>
       )}
 
-      {/* Top 3 podium cards */}
       {top3.length > 0 && (
         <div className="flex flex-col gap-3 mb-6">
           {top3.map((player, i) => {
@@ -89,7 +114,6 @@ export default function Leaderboard() {
         </div>
       )}
 
-      {/* Rest of the rankings */}
       {rest.length > 0 && (
         <div className="flex flex-col gap-2">
           {rest.map((player, i) => {
